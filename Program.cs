@@ -58,4 +58,8 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+// Health check endpoint
+app.MapGet("/", () => "Telegram Bot is running!");
+app.MapGet("/health", () => "OK");
+
 app.Run();
