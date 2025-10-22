@@ -10,7 +10,7 @@ RUN dotnet restore
 COPY . ./
 
 # Собираем приложение
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish TelegramBot.csproj -c Release -o /app/publish
 
 # Используем runtime образ для запуска
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
