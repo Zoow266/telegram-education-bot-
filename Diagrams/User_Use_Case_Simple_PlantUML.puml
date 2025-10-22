@@ -1,0 +1,75 @@
+@startuml User_Use_Case_Simple
+!theme plain
+title Диаграмма вариантов использования - Упрощенная
+
+actor "Студент" as Student
+actor "Преподаватель" as Teacher  
+actor "Администратор" as Admin
+
+rectangle "Образовательная платформа" {
+  
+  package "Функции студента" {
+    usecase "Просмотр расписания" as UC1
+    usecase "Прохождение тестов" as UC2
+    usecase "Просмотр материалов" as UC3
+    usecase "Просмотр прогресса" as UC4
+  }
+  
+  package "Функции преподавателя" {
+    usecase "Управление расписанием" as UC5
+    usecase "Управление материалами" as UC6
+    usecase "Управление тестами" as UC7
+    usecase "Мониторинг студентов" as UC8
+  }
+  
+  package "Функции администратора" {
+    usecase "Управление пользователями" as UC9
+    usecase "Мониторинг системы" as UC10
+    usecase "Системная аналитика" as UC11
+  }
+}
+
+' Связи актеров с функциями
+Student --> UC1
+Student --> UC2
+Student --> UC3
+Student --> UC4
+
+Teacher --> UC5
+Teacher --> UC6
+Teacher --> UC7
+Teacher --> UC8
+
+Admin --> UC9
+Admin --> UC10
+Admin --> UC11
+Admin --> UC5
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+
+note right of Student
+  <b>Студент</b><br/>
+  • Просмотр расписания<br/>
+  • Прохождение тестов<br/>
+  • Изучение материалов<br/>
+  • Отслеживание прогресса
+end note
+
+note right of Teacher
+  <b>Преподаватель</b><br/>
+  • Создание контента<br/>
+  • Управление студентами<br/>
+  • Анализ результатов<br/>
+  • Планирование занятий
+end note
+
+note right of Admin
+  <b>Администратор</b><br/>
+  • Управление системой<br/>
+  • Мониторинг пользователей<br/>
+  • Аналитика и отчеты<br/>
+  • Техническая поддержка
+end note
+
+@enduml

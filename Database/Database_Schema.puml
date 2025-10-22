@@ -1,0 +1,278 @@
+@startuml Database Schema
+!theme plain
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor #E8F4FD
+    BorderColor #2E86AB
+    ArrowColor #2E86AB
+}
+
+title Telegram Bot Database Schema
+
+' =====================================================
+' ТАБЛИЦЫ
+' =====================================================
+
+entity "users" as users {
+    * id : INT <<PK>>
+    --
+    * telegram_id : BIGINT <<UK>>
+    first_name : VARCHAR(100)
+    last_name : VARCHAR(100)
+    username : VARCHAR(100)
+    * role : VARCHAR(20) <<default: Student>>
+    * is_active : BOOLEAN <<default: TRUE>>
+    * created_at : DATETIME
+    current_state : TEXT
+    state_data : TEXT
+}
+
+entity "schedules" as schedules {
+    * id : INT <<PK>>
+    --
+    * title : VARCHAR(200)
+    description : TEXT
+    * start_time : DATETIME
+    * end_time : DATETIME
+    subject : VARCHAR(100)
+    location : VARCHAR(200)
+    teacher_id : INT <<FK>>
+    * created_at : DATETIME
+    * is_recurring : BOOLEAN <<default: FALSE>>
+    recurring_pattern : VARCHAR(50)
+}
+
+entity "tests" as tests {
+    * id : INT <<PK>>
+    --
+    * title : VARCHAR(200)
+    description : TEXT
+    material_id : INT <<FK>>
+    subject : VARCHAR(100)
+    * question_count : INT <<default: 10>>
+    time_limit_minutes : INT
+    * passing_score : INT <<default: 70>>
+    * question_types : VARCHAR(100) <<default: MultipleChoice,TrueFalse>>
+    * created_by : INT <<FK>>
+    * is_active : BOOLEAN <<default: TRUE>>
+    * created_at : DATETIME
+}
+
+entity "test_questions" as test_questions {
+    * id : INT <<PK>>
+    --
+    * test_id : INT <<FK>>
+    * question_text : TEXT
+    * type : VARCHAR(50) <<default: MultipleChoice>>
+    correct_answer : TEXT
+    * order_index : INT
+    * points : INT <<default: 1>>
+}
+
+entity "test_answers" as test_answers {
+    * id : INT <<PK>>
+    --
+    * question_id : INT <<FK>>
+    * answer_text : TEXT
+    * is_correct : BOOLEAN
+    * order_index : INT
+}
+
+entity "test_results" as test_results {
+    * id : INT <<PK>>
+    --
+    * test_id : INT <<FK>>
+    * user_id : INT <<FK>>
+    * score : INT
+    * total_points : INT
+    * percentage : DECIMAL(5,2)
+    * completed_at : DATETIME
+    grade : VARCHAR(10)
+    * is_passed : BOOLEAN
+    time_taken_minutes : INT
+}
+
+entity "testsessions" as testsessions {
+    * id : INT <<PK>>
+    --
+    * user_id : INT <<FK>>
+    * test_id : INT <<FK>>
+    * current_question_index : INT <<default: 0>>
+    * answers_json : TEXT <<default: '{}'>>
+    * started_at : DATETIME
+    completed_at : DATETIME
+    * is_completed : BOOLEAN <<default: FALSE>>
+}
+
+entity "materials" as materials {
+    * id : INT <<PK>>
+    --
+    * title : VARCHAR(200)
+    description : TEXT
+    * file_path : VARCHAR(500)
+    * file_name : VARCHAR(255)
+    * file_size : BIGINT
+    * mime_type : VARCHAR(100)
+    subject : VARCHAR(100)
+    * uploaded_by : INT <<FK>>
+    * user_id : INT
+    * created_at : DATETIME
+    * is_active : BOOLEAN <<default: TRUE>>
+}
+
+entity "reminders" as reminders {
+    * id : INT <<PK>>
+    --
+    * user_id : INT <<FK>>
+    * title : VARCHAR(200)
+    description : TEXT
+    * reminder_time : DATETIME
+    * type : VARCHAR(50) <<default: Custom>>
+    related_id : INT
+    * is_sent : BOOLEAN <<default: FALSE>>
+    file_path : VARCHAR(500)
+    file_name : VARCHAR(255)
+    file_type : VARCHAR(50)
+    * created_at : DATETIME
+}
+
+' =====================================================
+' СВЯЗИ
+' =====================================================
+
+' Связи с users
+users ||--o{ schedules : "teacher_id"
+users ||--o{ tests : "created_by"
+users ||--o{ materials : "uploaded_by"
+users ||--o{ reminders : "user_id"
+users ||--o{ test_results : "user_id"
+users ||--o{ testsessions : "user_id"
+
+' Связи с materials
+materials ||--o{ tests : "material_id"
+
+' Связи с tests
+tests ||--o{ test_questions : "test_id"
+tests ||--o{ test_results : "test_id"
+tests ||--o{ testsessions : "test_id"
+
+' Связи с test_questions
+test_questions ||--o{ test_answers : "question_id"
+
+' =====================================================
+' ИНДЕКСЫ И ОГРАНИЧЕНИЯ
+' =====================================================
+
+note right of users
+    Индексы:
+    - IX_Users_TelegramId
+    - IX_Users_Role
+end note
+
+note right of schedules
+    Индексы:
+    - IX_Schedules_TeacherId
+    - IX_Schedules_StartTime
+    - IX_Schedules_Subject
+end note
+
+note right of tests
+    Индексы:
+    - IX_Tests_CreatedBy
+    - IX_Tests_Subject
+    - IX_Tests_IsActive
+    - IX_Tests_MaterialId
+end note
+
+note right of test_questions
+    Индексы:
+    - IX_TestQuestions_TestId
+    - IX_TestQuestions_OrderIndex
+end note
+
+note right of test_answers
+    Индексы:
+    - IX_TestAnswers_QuestionId
+    - IX_TestAnswers_OrderIndex
+end note
+
+note right of test_results
+    Индексы:
+    - IX_TestResults_UserId
+    - IX_TestResults_TestId
+    - IX_TestResults_CompletedAt
+end note
+
+note right of testsessions
+    Индексы:
+    - IX_TestSessions_UserId
+    - IX_TestSessions_TestId
+    - IX_TestSessions_UserId_TestId
+end note
+
+note right of materials
+    Индексы:
+    - IX_Materials_UploadedBy
+    - IX_Materials_Subject
+    - IX_Materials_IsActive
+    - IX_Materials_UserId
+end note
+
+note right of reminders
+    Индексы:
+    - IX_Reminders_UserId
+    - IX_Reminders_ReminderTime
+    - IX_Reminders_IsSent
+end note
+
+' =====================================================
+' ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ
+' =====================================================
+
+note bottom of users
+    Роли пользователей:
+    - Student (по умолчанию)
+    - Teacher
+    - Admin
+    
+    Ограничения:
+    - telegram_id должен быть уникальным
+    - role не может быть NULL
+end note
+
+note bottom of tests
+    Типы вопросов:
+    - MultipleChoice
+    - TrueFalse
+    - OpenEnded
+    
+    Ограничения:
+    - question_count >= 1
+    - passing_score от 0 до 100
+    - time_limit_minutes > 0 (если указан)
+end note
+
+note bottom of test_questions
+    Типы вопросов:
+    - MultipleChoice: несколько вариантов ответа
+    - TrueFalse: да/нет
+    - OpenEnded: открытый вопрос
+    
+    Ограничения:
+    - points > 0
+    - order_index >= 0
+end note
+
+note bottom of reminders
+    Типы напоминаний:
+    - Lesson: напоминание о занятии
+    - Deadline: напоминание о дедлайне
+    - Custom: пользовательское напоминание
+    
+    Ограничения:
+    - reminder_time не может быть в прошлом при создании
+    - related_id ссылается на ID связанного объекта
+end note
+
+@enduml

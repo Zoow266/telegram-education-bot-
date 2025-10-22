@@ -1,0 +1,108 @@
+@startuml User_State_Diagram
+title Состояния пользователя и режимы взаимодействия с ботом
+scale 1.0
+skinparam defaultFontSize 12
+skinparam noteFontSize 11
+skinparam dpi 140
+skinparam svgDimension 841x594
+skinparam pageMargin 10
+
+skinparam state {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+  FontSize 12
+}
+
+[*] --> Новый : первый контакт
+Новый --> Активен : создан в БД
+Активен --> Неактивен : деактив.
+Неактивен --> Активен : реактив.
+
+state "Роль" as Role {
+  [*] --> Student
+  Student --> Teacher
+  Teacher --> Admin
+}
+
+state "Режим" as Mode {
+  [*] --> Idle
+  Idle --> Testing
+  Testing --> Idle : конец теста
+}
+
+Активен --> Role
+Активен --> Mode
+
+@enduml
+
+@startuml TestSession_State_Diagram
+title Жизненный цикл сессии теста (TestSession)
+scale 1.0
+skinparam defaultFontSize 12
+skinparam noteFontSize 11
+skinparam dpi 140
+skinparam svgDimension 841x594
+skinparam pageMargin 10
+
+[*] --> Создана
+Создана --> Отвечает : ответ
+Отвечает --> Отвечает : далее
+Отвечает --> Завершена : завершить
+Создана --> Завершена : авто-закрытие старой
+
+state Завершена {
+  [*] --> Подсчёт
+  Подсчёт --> Результат
+}
+
+@enduml
+
+@startuml Reminder_State_Diagram
+title Жизненный цикл напоминания (Reminder)
+scale 1.0
+skinparam defaultFontSize 12
+skinparam noteFontSize 11
+skinparam dpi 140
+skinparam svgDimension 841x594
+skinparam pageMargin 10
+
+[*] --> Запланировано
+Запланировано --> КОтправке : время
+КОтправке --> Отправлено : отправка
+Отправлено --> Удалено : очистка
+КОтправке --> Удалено : невалидный пользователь/ошибка
+
+@enduml
+
+@startuml Test_State_Diagram
+title Жизненный цикл теста (Test)
+scale 1.0
+skinparam defaultFontSize 12
+skinparam noteFontSize 11
+skinparam dpi 140
+skinparam svgDimension 841x594
+skinparam pageMargin 10
+
+[*] --> Активен : создан
+Активен --> Неактивен : отключить
+Неактивен --> Активен : включить
+
+@enduml
+
+@startuml Schedule_State_Diagram
+title Жизненный цикл занятия/события (Schedule)
+scale 1.0
+skinparam defaultFontSize 12
+skinparam noteFontSize 11
+skinparam dpi 140
+skinparam svgDimension 841x594
+skinparam pageMargin 10
+
+[*] --> Предстоящее
+Предстоящее --> ВПроцессе : старт
+ВПроцессе --> Завершено : конец
+
+@enduml
+
+

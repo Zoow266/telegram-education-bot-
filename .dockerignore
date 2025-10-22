@@ -1,0 +1,45 @@
+# Git
+.git
+.gitignore
+README.md
+DEPLOYMENT.md
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Environment
+.env
+env.example
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+
+# Build outputs
+bin/
+obj/
+out/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test files
+testFiles/
+uploads/
+
+# Documentation
+документация/
+Архитектура/
+БлокСхема/
+Diagrams/
+Инструкция/

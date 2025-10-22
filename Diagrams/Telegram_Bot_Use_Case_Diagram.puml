@@ -1,0 +1,69 @@
+@startuml Telegram Bot Use Case Diagram
+
+title Диаграмма вариантов использования Telegram Bot
+
+' Актеры
+:Студент: as Student
+:Преподаватель: as Teacher  
+:Администратор: as Admin
+
+' Основные варианты использования
+(Авторизация) as UC_Auth
+(Управление расписанием) as UC_Schedule
+(Управление материалами) as UC_Materials
+(Управление тестами) as UC_Tests
+(Управление пользователями) as UC_Users
+(Просмотр аналитики) as UC_Analytics
+
+' Подварианты использования
+(Создать расписание) as UC_Create_Schedule
+(Изменить расписание) as UC_Edit_Schedule
+(Удалить расписание) as UC_Delete_Schedule
+
+(Загрузить материал) as UC_Upload_Material
+(Удалить материал) as UC_Delete_Material
+
+(Создать тест) as UC_Create_Test
+(Изменить тест) as UC_Edit_Test
+(Удалить тест) as UC_Delete_Test
+
+(Добавить пользователя) as UC_Add_User
+(Изменить пользователя) as UC_Edit_User
+(Удалить пользователя) as UC_Delete_User
+
+' Связи актеров с основными вариантами использования
+Student --> UC_Auth
+Student --> UC_Schedule
+Student --> UC_Materials
+Student --> UC_Tests
+
+Teacher --> UC_Auth
+Teacher --> UC_Schedule
+Teacher --> UC_Materials
+Teacher --> UC_Tests
+Teacher --> UC_Analytics
+
+Admin --> UC_Auth
+Admin --> UC_Schedule
+Admin --> UC_Materials
+Admin --> UC_Tests
+Admin --> UC_Users
+Admin --> UC_Analytics
+
+' Include отношения
+UC_Schedule ..> UC_Create_Schedule : <<include>>
+UC_Schedule ..> UC_Edit_Schedule : <<include>>
+UC_Schedule ..> UC_Delete_Schedule : <<include>>
+
+UC_Materials ..> UC_Upload_Material : <<include>>
+UC_Materials ..> UC_Delete_Material : <<include>>
+
+UC_Tests ..> UC_Create_Test : <<include>>
+UC_Tests ..> UC_Edit_Test : <<include>>
+UC_Tests ..> UC_Delete_Test : <<include>>
+
+UC_Users ..> UC_Add_User : <<include>>
+UC_Users ..> UC_Edit_User : <<include>>
+UC_Users ..> UC_Delete_User : <<include>>
+
+@enduml
